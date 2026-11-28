@@ -315,8 +315,8 @@ class Array<T>::Iterator {
   }
 
   bool operator==(const Iterator& other) const {
-    return array_   == other.array_ &&
-           index_   == other.index_ &&
+    return array_ == other.array_ &&
+           index_ == other.index_ &&
            reversed_ == other.reversed_;
   }
 
@@ -338,10 +338,6 @@ class Array<T>::ConstIterator {
 
   const T& get() const {
     return (*array_)[index_];
-  }
-
-  void set(const T& value) {
-    const_cast<Array*>(array_)->operator[](index_) = value;
   }
 
   void next() {
@@ -368,8 +364,8 @@ class Array<T>::ConstIterator {
   }
 
   bool operator==(const ConstIterator& other) const {
-    return array_    == other.array_    &&
-           index_    == other.index_    &&
+    return array_ == other.array_ &&
+           index_ == other.index_ &&
            reversed_ == other.reversed_;
   }
 

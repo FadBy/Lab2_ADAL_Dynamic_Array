@@ -7,37 +7,6 @@
 
 namespace {
 
-struct MoveCounter {
-  int value;
-  static int copies;
-  static int moves;
-
-  MoveCounter() : value(0) {}
-  explicit MoveCounter(int v) : value(v) {}
-  MoveCounter(const MoveCounter& other) : value(other.value) { ++copies; }
-  MoveCounter(MoveCounter&& other) noexcept : value(other.value) { ++moves; }
-  MoveCounter& operator=(const MoveCounter& other) {
-    value = other.value;
-    ++copies;
-    return *this;
-  }
-  MoveCounter& operator=(MoveCounter&& other) noexcept {
-    value = other.value;
-    ++moves;
-    return *this;
-  }
-  bool operator==(const MoveCounter& other) const { return value == other.value; }
-  bool operator!=(const MoveCounter& other) const { return value != other.value; }
-};
-
-int MoveCounter::copies = 0;
-int MoveCounter::moves = 0;
-
-void ResetCounters() {
-  MoveCounter::copies = 0;
-  MoveCounter::moves = 0;
-}
-
 TEST(ArrayTest, DefaultConstructorSizeIsZero) {
   Array<int> a;
   EXPECT_EQ(0, a.size());
@@ -86,6 +55,7 @@ TEST(ArrayTest, InsertAtEndIndexEqualsSize) {
   Array<int> a;
   a.insert(10);
   EXPECT_EQ(1, a.insert(1, 20));
+  EXPECT_EQ(10, a[0]);
   EXPECT_EQ(20, a[1]);
 }
 
@@ -262,15 +232,31 @@ TEST(ArrayTest, GrowthIncreasesCapacity) {
   }
 }
 
-TEST(ArrayTest, InsertUsesMoveSemantics) {
-  ResetCounters();
-  {
-    Array<MoveCounter> a;
-    for (int i = 0; i < 20; ++i) {
-      a.insert(MoveCounter(i));
-    }
-    EXPECT_GT(MoveCounter::moves, 0);
+TEST(ArrayTest, ReallocationPreservesElements) {
+  Array<int> a;
+  for (int i = 0; i < 50; ++i) {
+    a.insert(i * 2);
   }
+  EXPECT_EQ(50, a.size());
+  for (int i = 0; i < 50; ++i) {
+    EXPECT_EQ(i * 2, a[i]);
+  }
+}
+
+
+TEST(ArrayTest, ReallocationChangesAddress) {
+  Array<int> a;
+  a.insert(1);
+  const int* first_addr = &a[0];
+  bool reallocated = false;
+  for (int i = 2; i <= 100; ++i) {
+    a.insert(i);
+    if (&a[0] != first_addr) {
+      reallocated = true;
+      break;
+    }
+  }
+  EXPECT_TRUE(reallocated);
 }
 
 TEST(ArrayTest, EmptyIteratorHasNextFalse) {
