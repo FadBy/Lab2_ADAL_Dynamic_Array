@@ -16,5 +16,8 @@ add_executable(dynamic_array_test dynamic_array_test.cc)
 target_link_libraries(dynamic_array_test PRIVATE GTest::gtest_main)
 target_compile_options(dynamic_array_test PRIVATE -Wall -Wextra -Wpedantic)
 
+add_executable(dynamic_array_demo main.cpp)
+target_compile_options(dynamic_array_demo PRIVATE -Wall -Wextra -Wpedantic)
+
 include(GoogleTest)
 gtest_discover_tests(dynamic_array_test)
